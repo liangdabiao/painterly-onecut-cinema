@@ -84,3 +84,8 @@ painterly-onecut-cinema/
 - **视频（Kling 4.5 Preview）**：
   - 480p 样片验节奏：按秒计费与画幅无关，45s 实测约 90 灵感值（约 2 灵感值/秒），单条生成约 4–5.5 分钟；
   - 1080p 正片：样片确认后通过 `draftId` 升正片交付。
+
+## 参考与致谢
+
+- 本 Skill 参考学习了 [XinWEN2001 的《当世界不再刻薄 / LESS MEAN, MORE LIGHT》全流程复盘](https://x.com/XinWEN2001/status/2136802299020472450)，包括电影级三渲二油画厚涂画风、角色视觉锚点、九宫格分镜板、跨场景一镜到底三大视觉锚点与冷暖色温杠杆等方法论。
+- 特别感谢 [linux.do 社区](https://linux.do) 的支持。
