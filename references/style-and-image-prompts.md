@@ -108,7 +108,21 @@ Stylized 2.5D painterly 3D animation film still, joyful fluid medium tracking sh
 | **Kling Img 4** | 氛围柔和文艺 | 浪漫柔和 | 极端透视与情绪张力保守 | 柔焦抒情空镜备选 |
 | **Nano Banana** | 欧美手绘漫画感 | 线稿干净利落 | 立体光影偏平 | 本作不推荐作主帧 |
 
-> 本地环境生图通道提示：本机已登录即梦 CLI（`dreamina-canvas.exe`，`seedream_5.5`，i2i 多图参考保脸效果好）与小云雀 `apiz`（首选 `apiz/gpt-image-2.6-flare`）。若用户没有 Midjourney 订阅，用 `gpt-image-2.6-flare` 带定妆参考图做 i2i 是最稳的替代路线；纯文生定调想要极致构图可用 MJ。
+> 本地环境生图通道提示：本机已登录即梦 CLI（`dreamina-canvas.exe`，`seedream_5.5`）与小云雀 `apiz`（首选 `apiz/gpt-image-2.6-flare`）。若用户没有 Midjourney 订阅，**复杂超现实道具与精确动作帧优先 `gpt-image-2.6-flare`**（带定妆参考图 i2i 更稳）；纯文生定调想要极致构图可用 MJ。
+>
+> **同提示词实测补充（《等一秒》关键帧对比）**：在同一三渲二厚涂 Prompt 下，`gpt-image-2.6-flare` 对刮刀厚涂肌理、「无腿悬浮薄桌」、「纯空白光卡」与「悬手不落/跌出桌沿」动作的执行显著更准，已被确认为可用首帧；`seedream_5.5` 纯文生容易把笔触抹平成干净概念插画、给悬浮桌长出桌腿/抽屉、把白卡加上细灰线格。用 `seedream_5.5` 时须显式写结构约束：
+> - 无支撑悬浮物：`no legs, no supports, no chair, a single thin floating slab hovering over a bottomless fog void, visible empty space beneath it`
+> - 纯空白卡面：`completely blank pure white glowing surface, no text, no grid lines, no dots, no symbols`
+> - 增强镜头张力（避免对称摆拍定妆感）：`low-angle 16mm wide-angle lens, slight Dutch tilt, desk edge receding diagonally into depth`
+
+### 首帧/关键帧交付前自查（必做）
+生成后先下载到本地，大图用 Pillow 缩出 ≤1280 宽 JPEG 预览，**自己先 `ViewImage` 检查**：
+1. 脸与气质（五官雕塑切面、神态对情绪、无网红塑料脸）；
+2. 手部（五指正常、动作确为提示词要求的姿态——「悬停不落」不能画成按在屏上，「跌出」不能画成坐站桌面）；
+3. 小道具锚点（如「右耳后唯一一支旧木杆铅笔」是否存在、数量是否为 1、两边有没有重复）；
+4. 道具物理结构（悬浮桌无腿、卡片纯空白等）；
+5. 厚涂笔触与冷暖边光是否到位、画面有无乱码文字或水印。
+自查不合格先改词重出；合格后再 `present_files` 给用户看。若用户指定了生图后端，该后端因余额/限额不可用时先如实报差额与错误码，得到同意再换后端，不私自换。
 
 ---
 
