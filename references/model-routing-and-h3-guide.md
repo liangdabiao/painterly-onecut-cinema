@@ -12,8 +12,10 @@
 | **严格 45s 一次直出、复杂多空间一镜到底** | 可灵 Kling 4.5 Preview（官方 MCP 或即梦画布） | 官方 MCP 480p 样片约 2 灵感值/s（45s≈90 灵感值）；即梦 `dreamina_kling_45_preview_draft` 480p 约 8 积分/s（4s=32 积分） | 先跑样片锁节奏再升 1080p；即梦 1080p 正片很贵（实测报价 5s=140 积分），余额不足先查报价 |
 | **30s 以内一次直出、强动效 + 原生音画同步、快速出片迭代** | **秘塔 MiniMax H3 原生接口**（`metaso.cn`） | 480p 基础 **6.82 积分/秒**，**时长 >15s 整条按 2 倍费率计**：4s=27.28，15s=102.3，30s=**409.2** 积分 | **单次上限 30s，不支持一次出 45s**；4s 实测约 16 秒出片，30s 约 2–4 分钟；用户要求不拆时直接压成 30s |
 | **4–5s 动效/画风小样测试** | H3 优先（快、便宜），或即梦 Kling 4.5 draft 4s | H3 4s 480p ≈27.28 积分；即梦 draft 4s ≈32 积分 | 短测只验证 1 个变量（如动势或画风），不要用 600 字长镜全要素去测 |
-| **小云雀 apiz 视频**（fal Kling / Seedance / 原生 kling-4.5） | 仅在其**账号级视频日限额未触顶**时可用 | `fal-ai/kling-video/v4/image-to-video`、`v4-flash/image-to-video` 等 | 视频接口共享账号级每日调用上限（HTTP 403 `code 1103 已达到每日调用限制`），**与账户余额、图片日限额完全独立**；图片能出不代表视频能出，遇 1103 不要换模型空重试，直接切 H3 或即梦 |
-| **生图首帧 / 关键帧** | 首选 `apiz/gpt-image-2.6-flare` i2i/t2i；备选即梦 `seedream_5.5`；纯文生定调可用 MJ V7 | `gpt-image-2.6-flare` `--params '{"aspect_ratio":"16:9","size":"2K","output_format":"png"}'`；`seedream_5.5` 1.5K=4 积分、2K=6 积分 | 详细实测差异见 §五；付费后端异常（额度/余额）时如实告知并给替代方案，不私自换后端充数 |
+| **跨时代/跨场景首尾帧桥接（最省钱）** | 秘塔 H3 `first_frame` + `last_frame`（或首尾帧 + `reference_image` 混用，总图 ≤9） | 拆成任意 **≤15s** 小段，每段 `first_frame` 与上段 `last_frame` 用**同一个关键帧文件** | >15s 单条翻倍，拆成 ≤15s 段直接**省一半钱**（如 20s 拆 6+6+8 只需 136.4 积分，单条 20s 要 272.8）。4 个时代先各出 1 张 i2i 关键帧，再首尾帧互接，换装终点像素级锁定、接缝零漂移 |
+| **小云雀（xyq / pippit-tool-cli）** | 小云雀独立积分（`get-credit-balance` 查） | 生图 `Seedream 5.5`（支持 `--image` i2i）；视频 `Seedance_2.5` / `Seedance_2.6`（支持首尾帧与 draft 样片） | **小云雀 ≠ apiz，也 ≠ 即梦**！小云雀没有 Kling，视频是 Seedance/Wan 系列 |
+| **apiz 聚合平台**（`apiz.exe`，不是小云雀） | 仅在其**账号级日限额未触顶**时可用 | `apiz/gpt-image-2.6-flare` 生图；`fal-ai/kling-video/...` 视频 | 图片与视频各自有账号级每日调用上限（HTTP 403 `已达到每日调用限制`），**与积分余额无关**；遇 403 当天立刻停手，不要换同平台模型空重试 |
+| **生图首帧 / 关键帧** | 首选 `apiz/gpt-image-2.6-flare`（未限额时）；或小云雀 `Seedream 5.5` i2i / 即梦 `seedream_5.5` | 小云雀 `generate-image --model "Seedream 5.5" --ratio 2 --resolution 2K --image 参考图.png`；即梦 `seedream_5.5` 1.5K=4 积分、2K=6 积分 | `gpt-image-2.6-flare` 厚涂肌理更强；`seedream_5.5` 构图光影戏剧化但偏干净半厚涂、悬浮物易生腿，需结构词约束（见 §五） |
 
 ---
 
@@ -121,10 +123,17 @@ for _ in range(150):
 - 提交与等待：`node run --project-id <PID> --node-id <NID> --format json`（**不加 `--wait` 更稳**，返回 `data.submissions[0].submitId`）→ `operation wait <submitId> --project-id <PID> --format json`（成功返回资源 id）→ `resource download <resourceId> -o ./out.mp4 --format json`。
 - 若 `--credit-ceiling` 低于报价会拒绝扣费；报 `insufficient credits` 时给用户看报价与差额，不偷偷降规格冒充正片（说明是 480p 样片还是 1080p 正片）。
 
-### 2. 小云雀 apiz CLI（`C:/Users/49707/.local/bin/apiz.exe`）
-- 生图可用：`generate "<prompt>" --model "apiz/gpt-image-2.6-flare" --params '{"aspect_ratio":"16:9","size":"2K","output_format":"png"}' --wait --json` → 图片 URL 在 `result.images[0].url`。`--wait` 内部轮询可用；不要用 `apiz tasks wait`（会 404）。
-- 图生视频：`--image-url <已上传URL>`（先用 `apiz upload <file> --json` 拿 URL）。注意 `--duration 5` 配合 `--params '{"aspect_ratio":"16:9"}'`；参数名错会报 `Invalid parameter`。
-- 若连续报 `HTTP 403 code 1103` 或 `已达到每日调用限制`：是账号视频日额度耗尽，**立刻停止重试**，向用户说明并切换秘塔 H3 或即梦。
+### 2. 小云雀 CLI（`pippit-tool-cli`，字节小云雀平台）
+- **定位/启动**：可执行文件在 `C:\Program Files\nodejs\node_modules\@pippit-dev\cli\bin\pippit-tool-cli.exe`；若路径失效，运行 `node "C:/Users/49707/.agents/skills/xyq-skill/scripts/ensure-cli.js"` 拿最新 `cli_path`。
+- **积分与空间**：`get-credit-balance` 查当前空间积分，`space list` 看空间（个人 `team_id=0`）。小云雀积分独立，与 apiz、即梦不互通。
+- **生图（支持 i2i 多参考）**：`generate-image --prompt "<词>" --model "Seedream 5.5" --ratio 2 --resolution 2K --image 参考图.png --source workbuddy`（`--ratio` 整数枚举：`2`=16:9、`3`=9:16、`6`=1:1、`0`=自适应；`--image` 可重复传多张）。返回 `thread_id` 与 `run_id`。
+- **视频（支持首尾帧）**：`generate-video --model Seedance_2.5 --prompt "<词>" --duration 6 --resolution 720p --generate-type 1 --image 首帧.png --image 尾帧.png --source workbuddy`。**首尾帧必须 `--generate-type 1`，且 `--image` 按首帧、尾帧顺序传，ratio 不传或传 `adaptive`**（时长 4–30s）。
+  - Draft 省钱试片：`--model Seedance_2.5_draft --draft --task-type reference --ratio 16:9 --duration 10`（固定 480p 样片）；满意后 `--model Seedance_2.5_draft --draft-task-id <样片draft_task_id>` 升 1080p 成片。
+- **轮询下载**：`query-result --thread-id <TID> --run-id <RID> --download-dir ./out`（只有 `status=running` 且无 `error_message` 才继续等；产物在 `images[].output_path` / `videos[].output_path`）。
+
+### 2b. apiz CLI（第三方聚合平台 `C:/Users/49707/.local/bin/apiz.exe`，不是小云雀）
+- 生图可用：`generate "<prompt>" --model "apiz/gpt-image-2.6-flare" --params '{"aspect_ratio":"16:9","size":"2K","output_format":"png"}' --wait --json` → 图片 URL 在 `result.images[0].url`。不要用 `apiz tasks wait`（会 404）。
+- 若报 `HTTP 403 ... 已达到每日调用限制`：是 apiz 账号日额度耗尽，**与余额无关**，立刻停止重试，切换小云雀 `pippit-tool-cli`、秘塔 H3 或即梦。
 
 ### 3. 可灵官方 MCP（连接器 `kling-ai-plugin`）
 - 提交前先调 `query_membership_and_credits` 查灵感值，不足就直接告知用户，不盲目提交报错。
